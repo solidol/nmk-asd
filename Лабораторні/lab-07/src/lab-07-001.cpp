@@ -1,27 +1,38 @@
-
-#include <iostream>
-#include <vector>
-#include <string>
-using namespace std;
-
-int levenshteinDistance(const string &s1, const string &s2) {
-    int n = s1.size(), m = s2.size();
-    vector<vector<int>> dp(n + 1, vector<int>(m + 1));
-
-    for (int i = 0; i <= n; i++) dp[i][0] = i;
-    for (int j = 0; j <= m; j++) dp[0][j] = j;
-
-    for (int i = 1; i <= n; i++) {
-        for (int j = 1; j <= m; j++) {
-            int cost = (s1[i - 1] == s2[j - 1]) ? 0 : 1;
-            dp[i][j] = min({dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost});
-        }
-    }
-    return dp[n][m];
-}
+#include "bst.h"
+#include <chrono>
+#include <iomanip>
+#include <new>
 
 int main() {
-    string a = "kitten", b = "sitting";
-    cout << "Levenshtein distance: " << levenshteinDistance(a, b) << endl;
+    Node* root = nullptr;
+    try {
+        const int keys[] = {50, 30, 20, 40, 70, 60, 80};
+        for (int key : keys) insert(root, key);
+        std::cout << "Inorder: ";
+        printInorder(root);
+        std::cout << '\n';
+        int key = 0;
+        if (!readInteger("Search key: ", key)) {
+            clear(root);
+            std::cerr << "Expected one integer\n";
+            return 1;
+        }
+        int comparisons = 0;
+        const auto start = std::chrono::steady_clock::now();
+        const Node* found = search(root, key, comparisons);
+        const auto finish = std::chrono::steady_clock::now();
+        const double elapsed =
+            std::chrono::duration<double, std::micro>(finish - start).count();
+        std::cout << (found != nullptr ? "Found" : "Not found")
+                  << ", comparisons=" << comparisons
+                  << std::fixed << std::setprecision(3)
+                  << ", search_us=" << elapsed << '\n';
+        clear(root);
+        clear(root); // Повторне очищення безпечне.
+    } catch (const std::bad_alloc&) {
+        clear(root);
+        std::cerr << "Allocation failed\n";
+        return 1;
+    }
     return 0;
 }

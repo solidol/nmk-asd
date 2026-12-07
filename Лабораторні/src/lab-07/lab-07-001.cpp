@@ -1,68 +1,38 @@
-#include <iostream>
-
-class Node {
-public:
-    int key;
-    Node* left;
-    Node* right;
-
-    Node(int value) : key(value), left(nullptr), right(nullptr) {}
-};
-
-Node* insert(Node* root, int key) {
-    if (root == nullptr) {
-        return new Node(key);
-    }
-
-    if (key < root->key) {
-        root->left = insert(root->left, key);
-    } else if (key > root->key) {
-        root->right = insert(root->right, key);
-    }
-
-    return root;
-}
-
-void inorderTraversal(Node* root) {
-    if (root != nullptr) {
-        inorderTraversal(root->left);
-        std::cout << root->key << " ";
-        inorderTraversal(root->right);
-    }
-}
-
-Node* search(Node* root, int key) {
-    if (root == nullptr || root->key == key) {
-        return root;
-    }
-
-    if (key < root->key) {
-        return search(root->left, key);
-    }
-
-    return search(root->right, key);
-}
+#include "bst.h"
+#include <chrono>
+#include <iomanip>
+#include <new>
 
 int main() {
     Node* root = nullptr;
-    int keys[] = {50, 30, 20, 40, 70, 60, 80};
-
-    for (int key : keys) {
-        root = insert(root, key);
+    try {
+        const int keys[] = {50, 30, 20, 40, 70, 60, 80};
+        for (int key : keys) insert(root, key);
+        std::cout << "Inorder: ";
+        printInorder(root);
+        std::cout << '\n';
+        int key = 0;
+        if (!readInteger("Search key: ", key)) {
+            clear(root);
+            std::cerr << "Expected one integer\n";
+            return 1;
+        }
+        int comparisons = 0;
+        const auto start = std::chrono::steady_clock::now();
+        const Node* found = search(root, key, comparisons);
+        const auto finish = std::chrono::steady_clock::now();
+        const double elapsed =
+            std::chrono::duration<double, std::micro>(finish - start).count();
+        std::cout << (found != nullptr ? "Found" : "Not found")
+                  << ", comparisons=" << comparisons
+                  << std::fixed << std::setprecision(3)
+                  << ", search_us=" << elapsed << '\n';
+        clear(root);
+        clear(root); // Повторне очищення безпечне.
+    } catch (const std::bad_alloc&) {
+        clear(root);
+        std::cerr << "Allocation failed\n";
+        return 1;
     }
-
-    std::cout << "Inorder Traversal: ";
-    inorderTraversal(root);
-    std::cout << std::endl;
-
-    int searchKey = 60;
-    Node* result = search(root, searchKey);
-
-    if (result != nullptr) {
-        std::cout << "Key " << searchKey << " found in the tree." << std::endl;
-    } else {
-        std::cout << "Key " << searchKey << " not found in the tree." << std::endl;
-    }
-
     return 0;
 }
