@@ -1,0 +1,8 @@
+An algorithm is a sequence of steps used to solve a problem.
+The same text and pattern should be used when comparing search methods.
+
+A search algorithm may find the first occurrence or all occurrences.
+The word algorithm appears more than once in this sample.
+
+Overlapping matches are useful tests: aaaaa contains aa at four positions.
+Search is case-sensitive: Algorithm and algorithm are different byte sequences.
